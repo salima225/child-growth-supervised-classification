@@ -61,8 +61,11 @@ The HTML report is available via a link and can be viewed online or downloaded f
 ---
 ## 🌐 Version en ligne du fichier
 
-[🔗 Cliquez ici pour voir le fichier HTML](https://github.com/salima225/child-growth-supervised-classification/blob/main/Projet%20SAE%205-03%20_%20Croissance%20des%20enfants.html)
+### Version interactive :
+[🔗 Dashboard sur GitHub Pages](https://salima225.github.io/child-growth-supervised-classification/)
 
+### Téléchargement direct :
+- [📥 Télécharger le HTML original](https://raw.githubusercontent.com/salima225/child-growth-supervised-classification/main/docs/index.html)
 ---
 
 ## Academic & Career Context
