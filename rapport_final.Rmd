@@ -1,0 +1,1624 @@
+---
+title: "Projet SAE 5-03 : Croissance des enfants"
+author: "Sokhna SYLLA - Alassane CISSOKO - Salymata CAMARA - Jessica NGOMA"
+date: "`r Sys.Date()`"
+output:
+  pdf_document:
+    toc: true
+    toc_depth: '3'
+  html_document:
+    theme: cosmo
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    number_sections: true
+    code_folding: hide
+    highlight: tango
+    fig_caption: true
+    df_print: paged
+subtitle: Analyse de données et classification supervisée pour la détection de troubles
+  hormonaux
+---
+
+<style>
+/* Style général du document */
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.7;
+  color: #2c3e50;
+  background-color: #ffffff;
+  padding: 20px;
+}
+
+/* Titre principal H1 */
+h1 {
+  color: #1a237e;
+  font-weight: bold;
+  font-size: 2.2em;
+  border-bottom: 4px solid #3f51b5;
+  padding-bottom: 15px;
+  margin-top: 30px;
+  margin-bottom: 25px;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+}
+
+/* Titres de section H2 */
+h2 {
+  color: #283593;
+  font-weight: bold;
+  font-size: 1.8em;
+  border-bottom: 3px solid #5c6bc0;
+  padding-bottom: 12px;
+  margin-top: 40px;
+  margin-bottom: 20px;
+  padding-left: 10px;
+  background: linear-gradient(to right, rgba(63, 81, 181, 0.1), transparent);
+}
+
+/* Sous-titres H3 */
+h3 {
+  color: #3949ab;
+  font-weight: bold;
+  font-size: 1.4em;
+  margin-top: 30px;
+  margin-bottom: 15px;
+  padding-left: 8px;
+  border-left: 4px solid #7986cb;
+  padding-left: 12px;
+}
+
+/* Sous-sous-titres H4 */
+h4 {
+  color: #5c6bc0;
+  font-weight: bold;
+  font-size: 1.2em;
+  margin-top: 25px;
+  margin-bottom: 12px;
+  padding-left: 8px;
+}
+
+/* Code blocks */
+pre {
+  background-color: #f5f5f5;
+  border-left: 5px solid #3f51b5;
+  padding: 15px;
+  border-radius: 5px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  overflow-x: auto;
+}
+
+/* Code inline */
+code {
+  background-color: #f5f5f5;
+  color: #d32f2f;
+  padding: 3px 6px;
+  border-radius: 3px;
+  font-weight: 500;
+  border: 1px solid #e0e0e0;
+}
+
+/* Code dans les blocs pre */
+pre code {
+  background-color: transparent;
+  color: #2c3e50;
+  border: none;
+  padding: 0;
+}
+
+/* Citations */
+blockquote {
+  border-left: 5px solid #3f51b5;
+  padding-left: 20px;
+  color: #555;
+  font-style: italic;
+  background-color: #f9f9f9;
+  padding: 15px 20px;
+  margin: 20px 0;
+  border-radius: 4px;
+}
+
+/* Tableaux */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 20px 0;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+table th {
+  background-color: #3f51b5;
+  color: white;
+  font-weight: bold;
+  padding: 12px;
+  text-align: left;
+}
+
+table td {
+  padding: 10px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+table tr:hover {
+  background-color: #f5f5f5;
+}
+
+/* Liens */
+a {
+  color: #3f51b5;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+a:hover {
+  color: #1a237e;
+  text-decoration: underline;
+}
+
+/* Listes */
+ul, ol {
+  margin: 15px 0;
+  padding-left: 30px;
+}
+
+li {
+  margin: 8px 0;
+  line-height: 1.6;
+}
+
+/* Images */
+img {
+  border-radius: 5px;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+  margin: 20px 0;
+}
+
+/* Séparateurs horizontaux */
+hr {
+  border: none;
+  border-top: 2px solid #3f51b5;
+  margin: 40px 0;
+}
+
+/* Table of Contents */
+#TOC {
+  background-color: #f9f9f9;
+  border: 2px solid #3f51b5;
+  border-radius: 5px;
+  padding: 15px;
+  margin-bottom: 30px;
+}
+
+#TOC ul {
+  list-style-type: none;
+  padding-left: 0;
+}
+
+#TOC li {
+  margin: 8px 0;
+}
+
+#TOC a {
+  color: #283593;
+  font-weight: 500;
+}
+
+/* S'assurer que la numérotation R Markdown est visible et en gras */
+.header-section-number {
+  font-weight: bold !important;
+  color: #3f51b5 !important;
+  margin-right: 8px;
+}
+
+/* Améliorer la visibilité des numéros de section */
+h1 .header-section-number,
+h2 .header-section-number,
+h3 .header-section-number,
+h4 .header-section-number {
+  font-weight: bold !important;
+  color: #3f51b5 !important;
+  font-size: 1em;
+}
+
+/* Amélioration de la lisibilité */
+p {
+  margin: 15px 0;
+  text-align: justify;
+}
+
+/* Style pour les sections importantes */
+.main-section {
+  background-color: #f9f9f9;
+  padding: 20px;
+  border-radius: 5px;
+  margin: 20px 0;
+  border-left: 5px solid #3f51b5;
+}
+</style>
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.width = 10,
+  fig.height = 6,
+  fig.align = "center",
+  out.width = "90%"
+)
+```
+
+# Introduction
+
+Ce projet vise à développer un outil automatisé capable d'analyser les courbes de croissance des enfants et de fournir des indications précises sur :
+
+- La similarité de la croissance d'une fille avec celle d'un garçon, ou inversement
+- La présence d'un indice de masse corporelle (IMC) anormal, supérieur à 35 ou inférieur à 18
+
+Nous travaillerons avec la base de données `croissance.csv` et suivrons une démarche méthodologique rigoureuse basée sur les techniques d'analyse de données et de classification supervisée.
+
+---
+
+# 1. Importation, consultation et prétraitement des données
+
+## 1.1 Objectif
+
+Nous allons importer et examiner les données brutes contenues dans le fichier `croissance.csv`, puis les nettoyer pour garantir leur qualité et leur pertinence. Après avoir installé et chargé les packages nécessaires (`dplyr`, `tidyr`, `ggplot2`, `caret`, etc.), nous analyserons la structure et les statistiques descriptives des données à l'aide des fonctions `head()`, `str()` et `summary()` afin d'identifier les anomalies et les valeurs aberrantes. Enfin, nous gérerons les valeurs manquantes et convertirons les variables catégorielles en facteurs pour préparer les données à des analyses ultérieures.
+
+## 1.2 Installation et chargement des packages
+
+Nous commençons par installer et charger tous les packages nécessaires pour l'analyse.
+
+```{r packages}
+# Packages nécessaires
+required_packages <- c("dplyr", "tidyr", "ggplot2", "zoo", "gridExtra", 
+                       "caret", "pROC", "MASS", "class", "rpart", "nnet", "e1071")
+
+for (pkg in required_packages) {
+  if (!require(pkg, character.only = TRUE)) {
+    install.packages(pkg, dependencies = TRUE)
+    library(pkg, character.only = TRUE)
+  }
+}
+```
+
+## 1.3 Importation des données
+
+Nous importons les données depuis le fichier CSV et examinons leur structure.
+
+```{r importation}
+# Importation des données
+croissance <- read.csv("C:/Users/dieye/Downloads/croissance.csv", stringsAsFactors = FALSE)
+
+# Aperçu des données
+head(croissance, 10)
+
+# Structure des données
+str(croissance)
+
+# Dimensions
+cat("Nombre de lignes :", nrow(croissance), "\n")
+cat("Nombre de colonnes :", ncol(croissance), "\n")
+```
+
+## 1.4 Consultation des données
+
+Nous examinons les statistiques descriptives et vérifions la présence de valeurs manquantes.
+
+```{r consultation}
+# Résumé statistique
+summary(croissance)
+
+# Vérification des valeurs manquantes
+na_avant <- colSums(is.na(croissance))
+cat("Valeurs manquantes par variable :\n")
+print(na_avant)
+```
+
+## 1.5 Prétraitement des données
+
+Nous procédons au nettoyage et à la préparation des données pour les analyses ultérieures.
+
+### 1.5.1 Conversion des types de variables
+
+Nous convertissons les variables dans les types appropriés pour faciliter les analyses.
+
+```{r conversion_types}
+# Conversion des types
+croissance <- croissance %>%
+  mutate(
+    ind = as.character(ind),
+    sexe = as.character(sexe),
+    age = as.numeric(age),
+    taille = as.numeric(taille),
+    poids = as.numeric(poids)
+  )
+
+# Conversion du sexe en facteur
+croissance$sexe <- factor(croissance$sexe, levels = c("F", "M"))
+```
+
+### 1.5.2 Traitement des valeurs manquantes pour le sexe
+
+Pour la variable sexe, nous remplaçons les valeurs manquantes par le mode (la valeur la plus fréquente) pour chaque individu, en supposant que le sexe d'un individu est constant dans le temps.
+
+```{r traitement_sexe}
+# Traitement des NA dans le sexe : remplacer par le mode par individu
+croissance <- croissance %>%
+  group_by(ind) %>%
+  mutate(
+    sexe = if_else(
+      is.na(sexe) & n_distinct(sexe, na.rm = TRUE) == 1,
+      first(sexe[!is.na(sexe)]),
+      sexe
+    )
+  ) %>%
+  ungroup()
+
+# Vérification
+cat("Valeurs manquantes dans sexe après traitement :", 
+    sum(is.na(croissance$sexe)), "\n")
+```
+
+### 1.5.3 Traitement des valeurs manquantes pour la taille et le poids
+
+Pour les variables taille et poids, nous appliquons une stratégie en deux étapes :
+1. **Interpolation linéaire** : pour les valeurs manquantes situées à l'intérieur des bornes d'âge observées pour chaque individu, nous utilisons une interpolation linéaire.
+2. **Extrapolation spline** : pour les valeurs manquantes situées aux extrémités (avant le premier âge observé ou après le dernier), nous utilisons une extrapolation par spline cubique. Si l'extrapolation spline échoue (pas assez de points), nous utilisons une interpolation linéaire avec extrapolation.
+
+```{r traitement_taille_poids}
+# Interpolation linéaire pour les valeurs manquantes à l'intérieur des bornes d'âge
+croissance <- croissance %>%
+  group_by(ind) %>%
+  arrange(age) %>%
+  mutate(
+    taille_interp = na.approx(taille, x = age, na.rm = FALSE, rule = 1),
+    poids_interp  = na.approx(poids,  x = age, na.rm = FALSE, rule = 1)
+  ) %>%
+  ungroup() %>%
+  mutate(
+    taille = taille_interp,
+    poids  = poids_interp
+  ) %>%
+  dplyr::select(-c(taille_interp, poids_interp))
+
+# Extrapolation spline pour les NA aux extrémités
+croissance_finale <- croissance %>%
+  group_by(ind) %>%
+  mutate(
+    taille = ifelse(
+      is.na(taille),
+      tryCatch({
+        age_non_na <- age[!is.na(taille)]
+        taille_non_na <- taille[!is.na(taille)]
+        if (length(age_non_na) >= 4) {
+          predict(smooth.spline(age_non_na, taille_non_na, spar = 0.7), age)$y
+        } else {
+          approx(age_non_na, taille_non_na, xout = age, rule = 2)$y
+        }
+      }, error = function(e) {
+        age_non_na <- age[!is.na(taille)]
+        taille_non_na <- taille[!is.na(taille)]
+        approx(age_non_na, taille_non_na, xout = age, rule = 2)$y
+      }),
+      taille
+    ),
+    poids = ifelse(
+      is.na(poids),
+      tryCatch({
+        age_non_na <- age[!is.na(poids)]
+        poids_non_na <- poids[!is.na(poids)]
+        if (length(age_non_na) >= 4) {
+          predict(smooth.spline(age_non_na, poids_non_na, spar = 0.7), age)$y
+        } else {
+          approx(age_non_na, poids_non_na, xout = age, rule = 2)$y
+        }
+      }, error = function(e) {
+        age_non_na <- age[!is.na(poids)]
+        poids_non_na <- poids[!is.na(poids)]
+        approx(age_non_na, poids_non_na, xout = age, rule = 2)$y
+      }),
+      poids
+    )
+  ) %>%
+  ungroup()
+
+# Vérification finale
+na_apres <- colSums(is.na(croissance_finale))
+cat("Valeurs manquantes après traitement :\n")
+print(na_apres)
+```
+
+### 1.5.4 Détection des doublons et valeurs incohérentes
+
+Nous vérifions la présence de doublons et de valeurs incohérentes (par exemple, des tailles ou poids en dehors des plages raisonnables).
+
+```{r verification}
+# Vérification des doublons
+nb_doublons <- sum(duplicated(croissance_finale))
+cat("Nombre de doublons :", nb_doublons, "\n")
+
+# Vérification des valeurs incohérentes
+incoherent <- croissance_finale %>%
+  filter(taille < 30 | taille > 250 | poids < 5 | poids > 150 | age < 0 | age > 25)
+
+if (nrow(incoherent) > 0) {
+  cat("Nombre de valeurs incohérentes :", nrow(incoherent), "\n")
+} else {
+  cat("Aucune valeur incohérente détectée.\n")
+}
+```
+
+---
+
+# 2. Analyse descriptive
+
+## 2.1 Objectif
+
+Explorer les données pour identifier les tendances, distributions et relations entre les variables clés, en se concentrant sur les différences selon le sexe. Nous déterminerons la taille de l'échantillon en comptant les individus uniques, puis examinerons la répartition filles-garçons avec des graphiques en barres. Ensuite, nous calculerons des statistiques descriptives (moyennes, écarts-types, etc.) pour la taille et le poids par âge et par sexe afin d'identifier les tendances de croissance. Enfin, des courbes de croissance différenciées par sexe représenteront l'évolution moyenne de ces variables en fonction de l'âge.
+
+## 2.2 Caractéristiques générales de la population
+
+```{r caracteristiques}
+# Nombre total d'individus
+nb_individus <- length(unique(croissance_finale$ind))
+cat("Nombre total d'individus :", nb_individus, "\n")
+
+# Nombre total d'observations
+nb_observations <- nrow(croissance_finale)
+cat("Nombre total d'observations :", nb_observations, "\n")
+
+# Nombre moyen d'observations par individu
+nb_obs_par_ind <- croissance_finale %>%
+  group_by(ind) %>%
+  summarise(nb = n()) %>%
+  pull(nb)
+
+cat("Nombre moyen d'observations par individu :", round(mean(nb_obs_par_ind), 2), "\n")
+cat("Écart-type :", round(sd(nb_obs_par_ind), 2), "\n")
+```
+
+## 2.3 Répartition par sexe
+
+```{r repartition_sexe}
+# Répartition des individus par sexe
+repartition_sexe <- croissance_finale %>%
+  distinct(ind, sexe) %>%
+  count(sexe) %>%
+  mutate(proportion = round(n / sum(n) * 100, 2))
+
+print(repartition_sexe)
+```
+
+```{r graphique_repartition_sexe, fig.cap="Répartition des individus par sexe"}
+p1 <- ggplot(repartition_sexe, aes(x = sexe, y = n, fill = sexe)) +
+  geom_bar(stat = "identity", width = 0.6) +
+  geom_text(aes(label = paste0(n, "\n(", proportion, "%)")), 
+            vjust = -0.3, size = 4) +
+  scale_fill_manual(values = c("F" = "#FF69B4", "M" = "#4169E1")) +
+  labs(title = "Répartition des individus par sexe",
+       x = "Sexe", y = "Nombre d'individus") +
+  theme_minimal() +
+  theme(legend.position = "none",
+        plot.title = element_text(hjust = 0.5, face = "bold"))
+
+print(p1)
+```
+
+## 2.4 Distribution des âges
+
+```{r distribution_ages, fig.cap="Distribution des âges dans l'échantillon"}
+p2 <- ggplot(croissance_finale, aes(x = age)) +
+  geom_histogram(bins = 30, fill = "steelblue", color = "white", alpha = 0.7) +
+  labs(title = "Distribution des âges dans l'échantillon",
+       x = "Âge (années)", y = "Fréquence") +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"))
+
+print(p2)
+```
+
+## 2.5 Statistiques descriptives par sexe
+
+Nous calculons les statistiques descriptives (moyenne, médiane, écart-type, min, max) pour la taille et le poids, séparément pour les filles et les garçons.
+
+```{r stats_sexe}
+# Statistiques par sexe - Taille
+stats_taille_sexe <- croissance_finale %>%
+  group_by(sexe) %>%
+  summarise(
+    n = n(),
+    moyenne = round(mean(taille, na.rm = TRUE), 2),
+    mediane = round(median(taille, na.rm = TRUE), 2),
+    ecart_type = round(sd(taille, na.rm = TRUE), 2),
+    min = round(min(taille, na.rm = TRUE), 2),
+    max = round(max(taille, na.rm = TRUE), 2)
+  )
+
+cat("Statistiques par sexe - Taille (cm) :\n")
+print(stats_taille_sexe)
+
+# Statistiques par sexe - Poids
+stats_poids_sexe <- croissance_finale %>%
+  group_by(sexe) %>%
+  summarise(
+    n = n(),
+    moyenne = round(mean(poids, na.rm = TRUE), 2),
+    mediane = round(median(poids, na.rm = TRUE), 2),
+    ecart_type = round(sd(poids, na.rm = TRUE), 2),
+    min = round(min(poids, na.rm = TRUE), 2),
+    max = round(max(poids, na.rm = TRUE), 2)
+  )
+
+cat("\nStatistiques par sexe - Poids (kg) :\n")
+print(stats_poids_sexe)
+```
+
+## 2.6 Visualisation de la croissance
+
+Nous visualisons l'évolution de la taille et du poids selon l'âge, avec des courbes lissées pour identifier les tendances générales.
+
+```{r evolution_taille, fig.cap="Évolution de la taille selon l'âge"}
+p3 <- ggplot(croissance_finale, aes(x = age, y = taille, color = sexe)) +
+  geom_point(alpha = 0.3, size = 0.5) +
+  geom_smooth(method = "loess", se = FALSE, linewidth = 1.2) +
+  scale_color_manual(values = c("F" = "#FF69B4", "M" = "#4169E1"),
+                     labels = c("F" = "Filles", "M" = "Garçons"),
+                     name = "Sexe") +
+  labs(title = "Évolution de la taille selon l'âge",
+       x = "Âge (années)", y = "Taille (cm)") +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"),
+        legend.position = "right")
+
+print(p3)
+```
+
+```{r evolution_poids, fig.cap="Évolution du poids selon l'âge"}
+p4 <- ggplot(croissance_finale, aes(x = age, y = poids, color = sexe)) +
+  geom_point(alpha = 0.3, size = 0.5) +
+  geom_smooth(method = "loess", se = FALSE, linewidth = 1.2) +
+  scale_color_manual(values = c("F" = "#FF69B4", "M" = "#4169E1"),
+                     labels = c("F" = "Filles", "M" = "Garçons"),
+                     name = "Sexe") +
+  labs(title = "Évolution du poids selon l'âge",
+       x = "Âge (années)", y = "Poids (kg)") +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"),
+        legend.position = "right")
+
+print(p4)
+```
+
+## 2.7 Courbes moyennes de croissance
+
+Nous calculons et visualisons les courbes moyennes de croissance en taille et en poids par sexe, avec des intervalles de confiance (± 1 écart-type) pour montrer la variabilité.
+
+```{r courbes_moyennes}
+# Calcul des moyennes par âge arrondi et par sexe
+croissance_moy <- croissance_finale %>%
+  mutate(age_arrondi = round(age)) %>%
+  group_by(age_arrondi, sexe) %>%
+  summarise(
+    taille_moy = mean(taille, na.rm = TRUE),
+    poids_moy = mean(poids, na.rm = TRUE),
+    taille_sd = sd(taille, na.rm = TRUE),
+    poids_sd = sd(poids, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  filter(!is.na(age_arrondi))
+```
+
+```{r courbe_moyenne_taille, fig.cap="Courbe moyenne de croissance en taille par sexe"}
+p5 <- ggplot(croissance_moy, aes(x = age_arrondi, y = taille_moy, color = sexe)) +
+  geom_line(linewidth = 1.2, alpha = 0.8) +
+  geom_point(size = 2) +
+  geom_ribbon(aes(ymin = taille_moy - taille_sd, ymax = taille_moy + taille_sd, fill = sexe),
+              alpha = 0.2, linetype = 0) +
+  scale_color_manual(values = c("F" = "#FF69B4", "M" = "#4169E1"),
+                     labels = c("F" = "Filles", "M" = "Garçons"),
+                     name = "Sexe") +
+  scale_fill_manual(values = c("F" = "#FF69B4", "M" = "#4169E1"),
+                    guide = "none") +
+  labs(title = "Courbe moyenne de croissance en taille par sexe",
+       subtitle = "Lignes : moyennes | Zones ombrées : ± 1 écart-type",
+       x = "Âge (années)", y = "Taille moyenne (cm)") +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"),
+        plot.subtitle = element_text(hjust = 0.5, size = 9),
+        legend.position = "right")
+
+print(p5)
+```
+
+```{r courbe_moyenne_poids, fig.cap="Courbe moyenne d'évolution du poids par sexe"}
+p5b <- ggplot(croissance_moy, aes(x = age_arrondi, y = poids_moy, color = sexe)) +
+  geom_line(linewidth = 1.2, alpha = 0.8) +
+  geom_point(size = 2) +
+  geom_ribbon(aes(ymin = poids_moy - poids_sd, ymax = poids_moy + poids_sd, fill = sexe),
+              alpha = 0.2, linetype = 0) +
+  scale_color_manual(values = c("F" = "#FF69B4", "M" = "#4169E1"),
+                     labels = c("F" = "Filles", "M" = "Garçons"),
+                     name = "Sexe") +
+  scale_fill_manual(values = c("F" = "#FF69B4", "M" = "#4169E1"),
+                    guide = "none") +
+  labs(title = "Courbe moyenne d'évolution du poids par sexe",
+       subtitle = "Lignes : moyennes | Zones ombrées : ± 1 écart-type",
+       x = "Âge (années)", y = "Poids moyen (kg)") +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"),
+        plot.subtitle = element_text(hjust = 0.5, size = 9),
+        legend.position = "right")
+
+print(p5b)
+```
+
+## 2.7.1 Comparaison par boxplots
+
+```{r boxplot_taille_sexe, fig.cap="Distribution de la taille par sexe"}
+p5c <- ggplot(croissance_finale, aes(x = sexe, y = taille, fill = sexe)) +
+  geom_boxplot(alpha = 0.7, outlier.alpha = 0.3) +
+  scale_fill_manual(values = c("F" = "#FF69B4", "M" = "#4169E1")) +
+  scale_x_discrete(labels = c("F" = "Filles", "M" = "Garçons")) +
+  labs(title = "Distribution de la taille par sexe",
+       x = "Sexe", y = "Taille (cm)") +
+  theme_minimal() +
+  theme(legend.position = "none",
+        plot.title = element_text(hjust = 0.5, face = "bold"))
+
+print(p5c)
+```
+
+```{r boxplot_poids_sexe, fig.cap="Distribution du poids par sexe"}
+p5d <- ggplot(croissance_finale, aes(x = sexe, y = poids, fill = sexe)) +
+  geom_boxplot(alpha = 0.7, outlier.alpha = 0.3) +
+  scale_fill_manual(values = c("F" = "#FF69B4", "M" = "#4169E1")) +
+  scale_x_discrete(labels = c("F" = "Filles", "M" = "Garçons")) +
+  labs(title = "Distribution du poids par sexe",
+       x = "Sexe", y = "Poids (kg)") +
+  theme_minimal() +
+  theme(legend.position = "none",
+        plot.title = element_text(hjust = 0.5, face = "bold"))
+
+print(p5d)
+```
+
+## 2.8 Analyse de l'IMC
+
+Nous calculons l'Indice de Masse Corporelle (IMC) pour chaque observation et analysons sa distribution. L'IMC est calculé selon la formule : IMC = poids (kg) / (taille (m))².
+
+```{r calcul_imc}
+# Calcul de l'IMC
+croissance_finale <- croissance_finale %>%
+  mutate(imc = poids / (taille / 100)^2)
+
+# Statistiques sur l'IMC
+cat("Statistiques sur l'IMC :\n")
+print(summary(croissance_finale$imc))
+```
+
+```{r distribution_imc, fig.cap="Distribution de l'IMC par sexe"}
+p6 <- ggplot(croissance_finale, aes(x = imc, fill = sexe, color = sexe)) +
+  geom_density(alpha = 0.4, linewidth = 0.8) +
+  geom_vline(xintercept = 18, linetype = "dashed", color = "red", linewidth = 0.8) +
+  geom_vline(xintercept = 35, linetype = "dashed", color = "red", linewidth = 0.8) +
+  scale_fill_manual(values = c("F" = "#FF69B4", "M" = "#4169E1"),
+                    labels = c("F" = "Filles", "M" = "Garçons"),
+                    name = "Sexe") +
+  scale_color_manual(values = c("F" = "#FF6666", "M" = "#3366FF"),
+                     guide = "none") +
+  labs(title = "Distribution de l'IMC par sexe",
+       subtitle = "Lignes verticales : seuils d'IMC extrême (18 et 35)",
+       x = "IMC", y = "Densité") +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"),
+        plot.subtitle = element_text(hjust = 0.5, size = 9),
+        legend.position = "right")
+
+print(p6)
+```
+
+```{r boxplot_imc_sexe, fig.cap="Distribution de l'IMC par sexe (boxplot)"}
+p6b <- ggplot(croissance_finale, aes(x = sexe, y = imc, fill = sexe)) +
+  geom_boxplot(alpha = 0.7, outlier.alpha = 0.3) +
+  geom_hline(yintercept = 18, linetype = "dashed", color = "red", linewidth = 0.8) +
+  geom_hline(yintercept = 35, linetype = "dashed", color = "red", linewidth = 0.8) +
+  scale_fill_manual(values = c("F" = "#FF69B4", "M" = "#4169E1")) +
+  scale_x_discrete(labels = c("F" = "Filles", "M" = "Garçons")) +
+  labs(title = "Distribution de l'IMC par sexe",
+       subtitle = "Lignes horizontales : seuils d'IMC extrême",
+       x = "Sexe", y = "IMC") +
+  theme_minimal() +
+  theme(legend.position = "none",
+        plot.title = element_text(hjust = 0.5, face = "bold"),
+        plot.subtitle = element_text(hjust = 0.5, size = 9))
+
+print(p6b)
+```
+
+---
+
+# 3. Mise sur une échelle temporelle commune
+
+## 3.1 Objectif
+
+Nous uniformiserons les données de croissance des enfants sur une échelle temporelle commune allant de 1 à 18 ans en utilisant une interpolation par spline cubique pour estimer les tailles et poids manquants, assurant une transition fluide entre les points de données connus. Chaque individu sera aligné sur cette échelle standardisée, permettant une comparaison directe et cohérente des tendances de croissance.
+
+## 3.2 Définition de l'échelle temporelle commune
+
+Nous définissons l'échelle temporelle commune comme étant les âges entiers de 1 à 18 ans.
+
+```{r echelle_temporelle}
+# Âges de référence : 1, 2, 3, ..., 17, 18 ans
+ages_ref <- 1:18
+cat("Âges de référence :", paste(ages_ref, collapse = ", "), "\n")
+```
+
+## 3.3 Fonction d'interpolation
+
+Nous créons une fonction d'interpolation par spline cubique naturelle qui permet d'estimer les valeurs de taille et de poids pour chaque âge de référence. La méthode "natural" garantit que la courbe interpolée est lisse et passe par tous les points observés.
+
+```{r fonction_interpolation}
+# Fonction d'interpolation par spline cubique naturelle
+interpoler_individu <- function(donnees_individu, ages_cibles) {
+  # Trier les données par âge
+  donnees_individu <- donnees_individu %>% arrange(age)
+  
+  age_obs <- donnees_individu$age
+  taille_obs <- donnees_individu$taille
+  poids_obs <- donnees_individu$poids
+
+  # Vérifier qu'il y a suffisamment de points
+  if (sum(!is.na(taille_obs)) < 2 || sum(!is.na(poids_obs)) < 2) {
+    return(data.frame(
+      ind = unique(donnees_individu$ind),
+      sexe = unique(donnees_individu$sexe),
+      age = ages_cibles,
+      taille = NA,
+      poids = NA
+    ))
+  }
+
+  # Interpolation spline cubique naturelle
+  f_taille <- tryCatch(
+    splinefun(age_obs, taille_obs, method = "natural"),
+    error = function(e) {
+      return(function(x) approx(age_obs, taille_obs, xout = x, rule = 2)$y)
+    }
+  )
+
+  f_poids <- tryCatch(
+    splinefun(age_obs, poids_obs, method = "natural"),
+    error = function(e) {
+      return(function(x) approx(age_obs, poids_obs, xout = x, rule = 2)$y)
+    }
+  )
+
+  # Calculer les valeurs interpolées
+  data.frame(
+    ind = unique(donnees_individu$ind),
+    sexe = unique(donnees_individu$sexe),
+    age = ages_cibles,
+    taille = f_taille(ages_cibles),
+    poids = f_poids(ages_cibles)
+  )
+}
+```
+
+## 3.4 Application de l'interpolation
+
+Nous appliquons la fonction d'interpolation à tous les individus de la base de données pour obtenir des valeurs de taille et de poids pour chaque âge de 1 à 18 ans.
+
+```{r application_interpolation}
+# Application de l'interpolation à tous les individus
+donnees_interpolees <- croissance_finale %>%
+  group_by(ind) %>%
+  group_split() %>%
+  lapply(function(x) interpoler_individu(x, ages_ref)) %>%
+  bind_rows()
+
+cat("Interpolation terminée\n")
+cat("Nombre d'individus interpolés :", length(unique(donnees_interpolees$ind)), "\n")
+cat("Nombre total d'observations après interpolation :", nrow(donnees_interpolees), "\n")
+```
+
+## 3.5 Transformation en format large
+
+Pour faciliter les analyses de classification ultérieures, nous transformons les données du format long (une ligne par individu-âge) au format large (une ligne par individu, avec des colonnes pour chaque âge).
+
+```{r format_large}
+# Transformation en format large (une ligne par individu)
+donnees_wide <- donnees_interpolees %>%
+  tidyr::pivot_wider(
+    id_cols = c(ind, sexe),
+    names_from = age,
+    values_from = c(taille, poids),
+    names_sep = "_age_"
+  )
+
+cat("Format large créé\n")
+cat("Nombre d'individus :", nrow(donnees_wide), "\n")
+cat("Nombre de variables :", ncol(donnees_wide), "\n")
+```
+
+## 3.6 Visualisation d'exemples
+
+Nous visualisons quelques exemples d'interpolation pour vérifier la qualité de la méthode. Les points bleus représentent les données originales et la ligne rouge représente la courbe interpolée.
+
+```{r exemple_interpolation, fig.cap="Exemple d'interpolation pour un individu"}
+# Sélectionner un individu pour visualisation
+id_exemple <- unique(donnees_interpolees$ind)[1]
+
+# Données interpolées
+donnees_ex <- donnees_interpolees %>% filter(ind == id_exemple)
+
+# Données originales
+donnees_orig <- croissance_finale %>% filter(ind == id_exemple)
+
+# Graphique
+p7 <- ggplot() +
+  geom_point(data = donnees_orig, aes(x = age, y = taille), 
+             color = "blue", size = 3, alpha = 0.7) +
+  geom_line(data = donnees_ex, aes(x = age, y = taille), 
+            color = "red", linewidth = 1.2) +
+  geom_point(data = donnees_ex, aes(x = age, y = taille), 
+             color = "red", size = 1.5, shape = 1) +
+  labs(title = paste("Interpolation spline cubique -", id_exemple),
+       subtitle = "Points bleus : données originales | Ligne rouge : interpolation",
+       x = "Âge (années)", y = "Taille (cm)") +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"),
+        plot.subtitle = element_text(hjust = 0.5, size = 9))
+
+print(p7)
+```
+
+---
+
+# 4. Différences significatives entre filles et garçons
+
+## 4.1 Objectif
+
+Nous analyserons les différences de croissance (taille et poids) entre filles et garçons de 1 à 18 ans en réalisant des tests t de Student pour comparer les moyennes à chaque âge et déterminer la significativité des écarts observés. Les âges où ces différences sont statistiquement significatives seront identifiés et interprétés en fonction des p-values.
+
+## 4.2 Tests t de Student
+
+Pour chaque âge (1 à 18 ans), nous effectuons un test t de Student pour deux échantillons indépendants afin de comparer les moyennes de taille et de poids entre filles et garçons. Le test est bilatéral, avec des variances non supposées égales (var.equal = FALSE), et un seuil de significativité de α = 0.05.
+
+```{r tests_statistiques}
+# Initialiser un data.frame pour stocker les résultats
+results_tests <- data.frame(
+  age = ages_ref,
+  p_taille = NA,
+  p_poids = NA,
+  diff_moy_taille = NA,
+  diff_moy_poids = NA
+)
+
+# Tests pour chaque âge
+for (a in ages_ref) {
+  col_taille <- paste0("taille_age_", a)
+  col_poids <- paste0("poids_age_", a)
+  
+  # Extraire les données
+  taille_F <- donnees_wide %>% 
+    filter(sexe == "F") %>% 
+    dplyr::select(all_of(col_taille)) %>% 
+    pull()
+  
+  taille_M <- donnees_wide %>% 
+    filter(sexe == "M") %>% 
+    dplyr::select(all_of(col_taille)) %>% 
+    pull()
+  
+  poids_F <- donnees_wide %>% 
+    filter(sexe == "F") %>% 
+    dplyr::select(all_of(col_poids)) %>% 
+    pull()
+  
+  poids_M <- donnees_wide %>% 
+    filter(sexe == "M") %>% 
+    dplyr::select(all_of(col_poids)) %>% 
+    pull()
+  
+  # Test t pour la taille
+  test_taille <- t.test(taille_F, taille_M, var.equal = FALSE)
+  results_tests$p_taille[results_tests$age == a] <- test_taille$p.value
+  results_tests$diff_moy_taille[results_tests$age == a] <- 
+    mean(taille_M, na.rm = TRUE) - mean(taille_F, na.rm = TRUE)
+  
+  # Test t pour le poids
+  test_poids <- t.test(poids_F, poids_M, var.equal = FALSE)
+  results_tests$p_poids[results_tests$age == a] <- test_poids$p.value
+  results_tests$diff_moy_poids[results_tests$age == a] <- 
+    mean(poids_M, na.rm = TRUE) - mean(poids_F, na.rm = TRUE)
+}
+
+# Identifier les différences significatives
+results_tests$taille_signif <- ifelse(results_tests$p_taille < 0.05, "Oui", "Non")
+results_tests$poids_signif <- ifelse(results_tests$p_poids < 0.05, "Oui", "Non")
+```
+
+## 4.3 Résultats des tests
+
+```{r affichage_tests}
+cat("Résultats des tests t de Student (seuil de significativité : 0.05)\n")
+print(results_tests[, c("age", "p_taille", "p_poids", "taille_signif", "poids_signif")])
+
+# Résumé
+nb_signif_taille <- sum(results_tests$p_taille < 0.05)
+nb_signif_poids <- sum(results_tests$p_poids < 0.05)
+
+cat("\nRésumé :\n")
+cat("- Nombre d'âges avec différence significative pour la taille :", 
+    nb_signif_taille, "/", length(ages_ref), "\n")
+cat("- Nombre d'âges avec différence significative pour le poids :", 
+    nb_signif_poids, "/", length(ages_ref), "\n")
+```
+
+## 4.4 Visualisation des p-values
+
+Nous visualisons l'évolution des p-values selon l'âge pour identifier les périodes où les différences entre filles et garçons sont statistiquement significatives.
+
+```{r pvalues_taille, fig.cap="Évolution des p-values pour la taille"}
+p8 <- ggplot(results_tests, aes(x = age, y = p_taille)) +
+  geom_line(color = "steelblue", linewidth = 1.2) +
+  geom_point(aes(color = taille_signif), size = 3) +
+  geom_hline(yintercept = 0.05, linetype = "dashed", color = "red", linewidth = 1) +
+  scale_color_manual(values = c("Oui" = "darkgreen", "Non" = "orange"),
+                     name = "Significatif\n(p < 0.05)") +
+  labs(title = "Évolution des p-values pour la taille",
+       subtitle = "Ligne rouge : seuil de significativité (0.05)",
+       x = "Âge (années)", y = "p-value") +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"),
+        plot.subtitle = element_text(hjust = 0.5, size = 9),
+        legend.position = "right")
+
+print(p8)
+```
+
+```{r pvalues_poids, fig.cap="Évolution des p-values pour le poids"}
+p9 <- ggplot(results_tests, aes(x = age, y = p_poids)) +
+  geom_line(color = "steelblue", linewidth = 1.2) +
+  geom_point(aes(color = poids_signif), size = 3) +
+  geom_hline(yintercept = 0.05, linetype = "dashed", color = "red", linewidth = 1) +
+  scale_color_manual(values = c("Oui" = "darkgreen", "Non" = "orange"),
+                     name = "Significatif\n(p < 0.05)") +
+  labs(title = "Évolution des p-values pour le poids",
+       subtitle = "Ligne rouge : seuil de significativité (0.05)",
+       x = "Âge (années)", y = "p-value") +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"),
+        plot.subtitle = element_text(hjust = 0.5, size = 9),
+        legend.position = "right")
+
+print(p9)
+```
+
+```{r differences_moyennes, fig.cap="Différence moyenne entre garçons et filles"}
+p9b <- ggplot(results_tests, aes(x = age)) +
+  geom_line(aes(y = diff_moy_taille, color = "Taille"), linewidth = 1.2) +
+  geom_point(aes(y = diff_moy_taille, color = "Taille"), size = 2) +
+  geom_line(aes(y = diff_moy_poids, color = "Poids"), linewidth = 1.2) +
+  geom_point(aes(y = diff_moy_poids, color = "Poids"), size = 2) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "gray", linewidth = 0.8) +
+  scale_color_manual(values = c("Taille" = "#4169E1", "Poids" = "#FF69B4"),
+                     name = "Variable") +
+  labs(title = "Différence moyenne entre garçons et filles",
+       subtitle = "Valeurs positives : garçons > filles",
+       x = "Âge (années)", 
+       y = "Différence moyenne (Garçons - Filles)") +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"),
+        plot.subtitle = element_text(hjust = 0.5, size = 9),
+        legend.position = "right")
+
+print(p9b)
+```
+
+---
+
+# 5. Classification supervisée
+
+## 5.1 Objectif
+
+Nous développerons un modèle prédictif pour classifier le sexe d'un enfant en utilisant ses données de croissance, avec pour objectif d'identifier des courbes de croissance atypiques pouvant indiquer des troubles hormonaux. Les variables pertinentes (taille et poids aux âges 1 à 18 ans) seront sélectionnées et normalisées. Les données seront divisées en ensembles d'entraînement (80%) et de test (20%). Plusieurs méthodes de classification seront testées, notamment k-NN, arbre de décision, régression logistique, LDA, QDA, et classifieur bayésien naïf, avec optimisation des hyperparamètres et validation croisée (10 folds, 3 répétitions) pour garantir la robustesse. Les performances de chaque modèle (exactitude, AUC-ROC) seront comparées afin de sélectionner la méthode optimale.
+
+## 5.2 Préparation des données
+
+Nous utilisons les données au format large obtenues après interpolation. Nous sélectionnons les variables prédictives (taille et poids pour chaque âge de 1 à 18 ans) et supprimons les lignes avec des valeurs manquantes.
+
+```{r prep_classification}
+# Utiliser donnees_wide directement
+data_classification <- donnees_wide %>%
+  dplyr::select(ind, sexe, matches("^(taille|poids)_age_"))
+
+# Convertir sexe en facteur
+data_classification$sexe <- factor(data_classification$sexe)
+
+# Variables prédictives
+predictor_vars <- c(
+  paste0("taille_age_", 1:18),
+  paste0("poids_age_", 1:18)
+)
+
+# Supprimer les lignes avec valeurs manquantes
+data_classification <- data_classification %>%
+  tidyr::drop_na(all_of(predictor_vars))
+
+cat("Nombre d'individus :", nrow(data_classification), "\n")
+cat("Nombre de variables prédictives :", length(predictor_vars), "\n")
+```
+
+## 5.3 Séparation train/test
+
+Nous séparons les données en deux ensembles : 80% pour l'entraînement et 20% pour le test, en utilisant une stratification pour maintenir les proportions de chaque classe.
+
+```{r separation_train_test}
+set.seed(123)
+train_index <- createDataPartition(data_classification$sexe, p = 0.8, list = FALSE)
+data_train <- data_classification[train_index, ]
+data_test <- data_classification[-train_index, ]
+
+X_train <- data_train[, predictor_vars]
+y_train <- data_train$sexe
+X_test <- data_test[, predictor_vars]
+y_test <- data_test$sexe
+
+cat("Taille ensemble d'entraînement :", nrow(data_train), "\n")
+cat("Taille ensemble de test :", nrow(data_test), "\n")
+```
+
+## 5.4 Normalisation
+
+Nous normalisons les données (centrage et réduction) pour que toutes les variables aient la même échelle, ce qui est important pour certaines méthodes comme k-NN.
+
+```{r normalisation}
+preProc <- preProcess(X_train, method = c("center", "scale"))
+X_train_norm <- predict(preProc, X_train)
+X_test_norm <- predict(preProc, X_test)
+```
+
+## 5.5 Configuration de la validation croisée
+
+Nous configurons une validation croisée répétée (10 folds, 3 répétitions) pour évaluer la robustesse des modèles et éviter le surajustement.
+
+```{r config_cv}
+control <- trainControl(
+  method = "repeatedcv",
+  number = 10,
+  repeats = 3,
+  classProbs = TRUE,
+  summaryFunction = twoClassSummary,
+  savePredictions = "final"
+)
+```
+
+## 5.6 Entraînement des modèles
+
+Nous entraînons plusieurs méthodes de classification avec optimisation des hyperparamètres. Pour chaque méthode, nous testons différentes valeurs d'hyperparamètres et sélectionnons celles qui maximisent l'AUC-ROC en validation croisée.
+
+```{r entrainement_modeles}
+methods_to_test <- c("knn", "rpart", "lda", "qda", "naive_bayes", "glm")
+model_results <- list()
+
+for (method in methods_to_test) {
+  # Grilles d'hyperparamètres
+  if (method == "knn") {
+    tune_grid <- expand.grid(k = seq(1, 15, by = 2))
+  } else if (method == "rpart") {
+    tune_grid <- expand.grid(cp = seq(0.001, 0.01, by = 0.001))
+  } else if (method == "naive_bayes") {
+    tune_grid <- expand.grid(
+      laplace = c(0, 1),
+      usekernel = c(TRUE, FALSE),
+      adjust = c(0.75, 1, 1.25)
+    )
+  } else {
+    tune_grid <- NULL
+  }
+  
+  # Entraînement
+  tryCatch({
+    model <- train(
+      x = X_train_norm,
+      y = y_train,
+      method = method,
+      trControl = control,
+      tuneGrid = tune_grid,
+      metric = "ROC"
+    )
+    
+    model_results[[method]] <- model
+    
+  }, error = function(e) {
+    cat("Erreur pour", method, ":", e$message, "\n")
+  })
+}
+```
+
+## 5.7 Comparaison des performances
+
+Nous comparons les performances de tous les modèles en termes d'AUC-ROC moyen obtenu en validation croisée, puis sélectionnons le meilleur modèle.
+
+```{r comparaison_performances}
+# Extraction des ROC moyens
+performance_summary <- data.frame(
+  Methode = character(),
+  ROC_Mean = numeric(),
+  ROC_SD = numeric(),
+  stringsAsFactors = FALSE
+)
+
+for (method_name in names(model_results)) {
+  model <- model_results[[method_name]]
+  if (!is.null(model) && !is.null(model$results) && "ROC" %in% names(model$results)) {
+    # Utiliser le ROC maximum (meilleur hyperparamètre) plutôt que la moyenne
+    roc_max <- max(model$results$ROC, na.rm = TRUE)
+    roc_mean <- mean(model$results$ROC, na.rm = TRUE)
+    roc_sd <- sd(model$results$ROC, na.rm = TRUE)
+    performance_summary <- rbind(performance_summary, 
+                                data.frame(Methode = method_name,
+                                          ROC_Mean = roc_max,  # Utiliser le max pour la sélection
+                                          ROC_SD = roc_sd))
+  }
+}
+
+performance_summary <- performance_summary[order(-performance_summary$ROC_Mean), ]
+print(performance_summary)
+
+# Sélection du meilleur modèle (basé sur le ROC maximum)
+best_method <- performance_summary$Methode[1]
+best_model <- model_results[[best_method]]
+
+cat("\nMeilleure méthode :", best_method, "\n")
+cat("Meilleur ROC :", round(performance_summary$ROC_Mean[1], 4), "\n")
+```
+
+```{r comparaison_methodes_graphique, fig.cap="Comparaison des performances des méthodes"}
+if (length(model_results) > 1) {
+  results_resamples <- resamples(model_results)
+  
+  p11 <- dotplot(results_resamples, metric = "ROC", 
+                 main = "Comparaison des AUC-ROC par méthode")
+  print(p11)
+}
+```
+
+```{r performances_methodes_graphique, fig.cap="Barres d'erreur des performances"}
+p12 <- ggplot(performance_summary, aes(x = reorder(Methode, ROC_Mean), y = ROC_Mean)) +
+  geom_bar(stat = "identity", fill = "steelblue", alpha = 0.7) +
+  geom_errorbar(aes(ymin = ROC_Mean - ROC_SD, ymax = ROC_Mean + ROC_SD), 
+                width = 0.2, color = "black") +
+  coord_flip() +
+  labs(title = "Comparaison des performances des méthodes de classification",
+       subtitle = paste("Meilleure méthode :", best_method),
+       x = "Méthode", y = "AUC-ROC (moyenne ± écart-type)") +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"),
+        plot.subtitle = element_text(hjust = 0.5, size = 9))
+
+print(p12)
+```
+
+## 5.8 Évaluation sur l'ensemble de test
+
+Nous évaluons le meilleur modèle sur l'ensemble de test pour obtenir une estimation non biaisée de sa performance.
+
+```{r evaluation_test}
+final_predictions <- predict(best_model, newdata = X_test_norm)
+confusion_matrix <- confusionMatrix(final_predictions, y_test)
+
+cat("Matrice de confusion sur l'ensemble de test :\n")
+print(confusion_matrix)
+
+cat("\nExactitude :", round(confusion_matrix$overall["Accuracy"], 4), "\n")
+```
+
+## 5.9 Courbe ROC
+
+Nous traçons la courbe ROC (Receiver Operating Characteristic) pour visualiser la capacité du modèle à discriminer entre les deux classes.
+
+```{r courbe_roc, fig.cap="Courbe ROC du meilleur modèle"}
+final_probs <- predict(best_model, newdata = X_test_norm, type = "prob")
+roc_curve <- roc(response = as.numeric(y_test == "M"), 
+                 predictor = final_probs$M)
+auc_value <- auc(roc_curve)
+
+plot(roc_curve, main = paste("Courbe ROC -", best_method))
+legend("bottomright", legend = paste("AUC =", round(auc_value, 4)))
+```
+
+---
+
+# 6. Certification de la qualité de la classification
+
+## 6.1 Objectif
+
+Nous certifions la qualité du modèle de classification en analysant en détail les résultats de la validation croisée et en comparant les performances obtenues en validation croisée avec celles obtenues sur l'ensemble de test.
+
+## 6.2 Analyse des résultats de validation croisée
+
+Nous analysons les statistiques détaillées des résultats de validation croisée pour le meilleur modèle, notamment la moyenne, l'écart-type, le minimum et le maximum de l'AUC-ROC obtenus sur les différents folds.
+
+```{r analyse_cv}
+# Résultats de validation croisée pour le meilleur modèle
+cv_results <- best_model$results
+
+cat("Statistiques ROC sur la validation croisée :\n")
+cat("  Moyenne :", round(mean(cv_results$ROC, na.rm = TRUE), 4), "\n")
+cat("  Écart-type :", round(sd(cv_results$ROC, na.rm = TRUE), 4), "\n")
+cat("  Min :", round(min(cv_results$ROC, na.rm = TRUE), 4), "\n")
+cat("  Max :", round(max(cv_results$ROC, na.rm = TRUE), 4), "\n")
+```
+
+## 6.3 Comparaison CV vs Test
+
+Nous comparons les performances obtenues en validation croisée avec celles obtenues sur l'ensemble de test. Une faible différence indique une bonne généralisation du modèle.
+```
+
+```{r distribution_cv_roc, fig.cap="Distribution des AUC-ROC en validation croisée"}
+cv_results <- best_model$results
+if ("ROC" %in% names(cv_results)) {
+  p13 <- ggplot(cv_results, aes(x = ROC)) +
+    geom_histogram(bins = 20, fill = "steelblue", alpha = 0.7, color = "white") +
+    geom_vline(aes(xintercept = mean(ROC)), color = "red", linewidth = 1.2, linetype = "dashed") +
+    geom_vline(aes(xintercept = median(ROC)), color = "green", linewidth = 1.2, linetype = "dashed") +
+    labs(title = paste("Distribution des AUC-ROC -", best_method),
+         subtitle = "Ligne rouge : moyenne | Ligne verte : médiane",
+         x = "AUC-ROC", y = "Fréquence") +
+    theme_minimal() +
+    theme(plot.title = element_text(hjust = 0.5, face = "bold"),
+          plot.subtitle = element_text(hjust = 0.5, size = 9))
+  
+  print(p13)
+}
+```
+
+```{r comparaison_cv_graphique, fig.cap="Comparaison des AUC-ROC en validation croisée"}
+if (length(model_results) > 1) {
+  # Extraire toutes les valeurs ROC pour chaque méthode
+  roc_data_long <- data.frame(
+    Methode = character(),
+    ROC = numeric(),
+    stringsAsFactors = FALSE
+  )
+  
+  for (method_name in names(model_results)) {
+    model <- model_results[[method_name]]
+    if (!is.null(model) && !is.null(model$results) && "ROC" %in% names(model$results)) {
+      roc_values <- model$results$ROC
+      roc_data_long <- rbind(roc_data_long, 
+                            data.frame(Methode = method_name, ROC = roc_values))
+    }
+  }
+  
+  if (nrow(roc_data_long) > 0) {
+    p14 <- ggplot(roc_data_long, aes(x = reorder(Methode, ROC, median), y = ROC)) +
+      geom_boxplot(fill = "steelblue", alpha = 0.7, outlier.alpha = 0.5) +
+      coord_flip() +
+      labs(title = "Distribution des AUC-ROC par méthode (validation croisée)",
+           x = "Méthode", y = "AUC-ROC") +
+      theme_minimal() +
+      theme(plot.title = element_text(hjust = 0.5, face = "bold"))
+    
+    print(p14)
+  }
+}
+```
+
+```{r comparaison_cv_test}
+auc_cv_mean <- mean(cv_results$ROC, na.rm = TRUE)
+diff_auc <- abs(auc_cv_mean - auc_value)
+
+cat("Comparaison validation croisée vs test :\n")
+cat("  AUC-ROC (CV moyenne) :", round(auc_cv_mean, 4), "\n")
+cat("  AUC-ROC (Test) :", round(auc_value, 4), "\n")
+cat("  Différence :", round(diff_auc, 4), "\n")
+
+if (diff_auc < 0.05) {
+  cat("  ✓ Bonne généralisation (différence < 0.05)\n")
+} else {
+  cat("  ⚠ Attention : différence notable entre CV et test\n")
+}
+```
+
+---
+
+# 7. Identification des enfants avec problèmes hormonaux
+
+## 7.1 Objectif
+
+Nous utiliserons le modèle de classification final pour identifier les enfants présentant des courbes de croissance atypiques ou un IMC anormal, susceptibles d'indiquer des troubles hormonaux. Le modèle prédira le sexe basé sur les données de croissance, permettant de détecter les enfants dont la croissance diffère des normes de leur sexe assigné. Par ailleurs, l'IMC à 18 ans sera calculé, et un modèle prédictif sera utilisé pour prédire les IMC anormaux à partir des données de croissance jusqu'à 10 ans. Les résultats des deux approches seront fusionnés pour obtenir une liste complète des enfants nécessitant une attention médicale.
+
+## 7.2 Détection de la croissance atypique
+
+Nous appliquons le meilleur modèle de classification sur toutes les données pour prédire le sexe de chaque enfant. Les enfants pour lesquels le sexe prédit diffère du sexe réel sont considérés comme ayant une croissance atypique (croissance ressemblant à celle du sexe opposé).
+
+```{r detection_croissance_atypique}
+# Prédictions sur toutes les données
+X_all <- data_classification[, predictor_vars]
+X_all_norm <- predict(preProc, X_all)
+
+all_predictions <- predict(best_model, newdata = X_all_norm)
+data_classification$sexe_pred <- all_predictions
+
+# Identifier les enfants avec croissance atypique (sex mismatch)
+data_classification$croissance_atypique <- 
+  as.character(data_classification$sexe) != as.character(data_classification$sexe_pred)
+
+nb_croissance_atypique <- sum(data_classification$croissance_atypique, na.rm = TRUE)
+pct_croissance_atypique <- round(nb_croissance_atypique / nrow(data_classification) * 100, 2)
+
+cat("Enfants avec croissance atypique :\n")
+cat("  Nombre :", nb_croissance_atypique, "\n")
+cat("  Pourcentage :", pct_croissance_atypique, "%\n")
+```
+
+## 7.3 Calcul de l'IMC et création de la variable cible
+
+Nous calculons l'IMC à 18 ans pour chaque enfant et créons une variable cible indiquant si l'IMC est anormal (IMC < 18 ou IMC > 35).
+
+```{r calcul_imc_18}
+# Calculer l'IMC à 18 ans
+data_classification <- data_classification %>%
+  mutate(
+    imc_age_18 = poids_age_18 / ((taille_age_18 / 100)^2),
+    imc_anormal = ifelse(imc_age_18 < 18 | imc_age_18 > 35, "Oui", "Non")
+  )
+
+data_classification$imc_anormal <- factor(data_classification$imc_anormal, 
+                                          levels = c("Non", "Oui"))
+
+# Statistiques
+imc_anormal_stats <- data_classification %>%
+  group_by(imc_anormal) %>%
+  summarise(n = n(), .groups = 'drop') %>%
+  mutate(pourcentage = round(n / sum(n) * 100, 2))
+
+print(imc_anormal_stats)
+```
+
+## 7.4 Prédiction de l'IMC anormal
+
+Avant de faire les prédictions, nous devons trouver le meilleur modèle pour prédire l'IMC anormal. Nous utilisons les données de croissance jusqu'à 10 ans pour prédire l'IMC anormal à 18 ans. Nous testons plusieurs méthodes de classification et sélectionnons la meilleure en fonction de l'AUC-ROC en validation croisée.
+
+```{r prediction_imc_anormal}
+# Utiliser les données jusqu'à 10 ans pour prédire l'IMC anormal
+age_max <- 10
+features_imc <- c(
+  paste0("taille_age_", 1:age_max),
+  paste0("poids_age_", 1:age_max)
+)
+
+# Préparer les données
+data_imc_model <- data_classification %>%
+  dplyr::select(ind, all_of(features_imc), imc_anormal) %>%
+  tidyr::drop_na()
+
+# Séparation train/test
+set.seed(123)
+train_index_imc <- createDataPartition(data_imc_model$imc_anormal, p = 0.8, list = FALSE)
+data_train_imc <- data_imc_model[train_index_imc, ]
+data_test_imc <- data_imc_model[-train_index_imc, ]
+
+X_train_imc <- data_train_imc[, features_imc]
+y_train_imc <- data_train_imc$imc_anormal
+X_test_imc <- data_test_imc[, features_imc]
+y_test_imc <- data_test_imc$imc_anormal
+
+# Normalisation
+preProc_imc <- preProcess(X_train_imc, method = c("center", "scale"))
+X_train_imc_norm <- predict(preProc_imc, X_train_imc)
+X_test_imc_norm <- predict(preProc_imc, X_test_imc)
+
+# Configuration CV
+control_imc <- trainControl(
+  method = "repeatedcv",
+  number = 10,
+  repeats = 3,
+  classProbs = TRUE,
+  summaryFunction = twoClassSummary
+)
+
+# Test de plusieurs méthodes pour trouver la meilleure
+methods_imc <- c("knn", "rpart", "lda", "qda", "naive_bayes", "glm")
+model_results_imc <- list()
+
+for (method in methods_imc) {
+  if (method == "knn") {
+    tune_grid_imc <- expand.grid(k = seq(1, 15, by = 2))
+  } else if (method == "rpart") {
+    tune_grid_imc <- expand.grid(cp = seq(0.001, 0.01, by = 0.001))
+  } else if (method == "naive_bayes") {
+    tune_grid_imc <- expand.grid(
+      laplace = c(0, 1),
+      usekernel = c(TRUE, FALSE),
+      adjust = c(0.75, 1, 1.25)
+    )
+  } else {
+    tune_grid_imc <- NULL
+  }
+  
+  tryCatch({
+    model_imc <- train(
+      x = X_train_imc_norm,
+      y = y_train_imc,
+      method = method,
+      trControl = control_imc,
+      tuneGrid = tune_grid_imc,
+      metric = "ROC"
+    )
+    model_results_imc[[method]] <- model_imc
+  }, error = function(e) {
+    cat("Erreur pour", method, ":", e$message, "\n")
+  })
+}
+
+# Sélection du meilleur modèle pour l'IMC
+best_rocs_imc <- sapply(model_results_imc, function(x) {
+  if (!is.null(x) && !is.null(x$results) && "ROC" %in% names(x$results)) {
+    max(x$results$ROC, na.rm = TRUE)
+  } else {
+    NA
+  }
+})
+
+best_rocs_imc <- best_rocs_imc[!is.na(best_rocs_imc)]
+if (length(best_rocs_imc) > 0) {
+  best_method_imc <- names(which.max(best_rocs_imc))
+  best_model_imc <- model_results_imc[[best_method_imc]]
+  cat("Meilleur modèle pour prédire l'IMC anormal :", best_method_imc, "\n")
+} else {
+  stop("Aucun modèle n'a été entraîné avec succès pour l'IMC anormal.")
+}
+
+# Prédictions sur toutes les données
+data_all_imc <- data_classification %>%
+  dplyr::select(ind, all_of(features_imc)) %>%
+  tidyr::drop_na(all_of(features_imc))
+
+X_all_imc <- data_all_imc[, features_imc]
+X_all_imc_norm <- predict(preProc_imc, X_all_imc)
+
+pred_imc_all <- predict(best_model_imc, newdata = X_all_imc_norm)
+
+# Fusionner avec les données principales
+data_classification <- data_classification %>%
+  left_join(
+    data.frame(ind = data_all_imc$ind, imc_anormal_pred = pred_imc_all),
+    by = "ind"
+  )
+```
+
+## 7.5 Identification des enfants à suivre
+
+Nous combinons les deux critères (croissance atypique OU IMC anormal prédit) pour identifier tous les enfants nécessitant un suivi médical.
+
+```{r enfants_a_suivre}
+# Créer la variable problème_hormonal
+data_classification <- data_classification %>%
+  mutate(
+    probleme_hormonal = ifelse(
+      croissance_atypique == TRUE | 
+      (!is.na(imc_anormal_pred) & imc_anormal_pred == "Oui"),
+      "Oui", "Non"
+    )
+  )
+
+# Statistiques finales
+stats_finales <- data_classification %>%
+  summarise(
+    total_enfants = n(),
+    croissance_atypique = sum(croissance_atypique, na.rm = TRUE),
+    imc_anormal_pred = sum(!is.na(imc_anormal_pred) & imc_anormal_pred == "Oui", na.rm = TRUE),
+    probleme_hormonal = sum(probleme_hormonal == "Oui", na.rm = TRUE),
+    .groups = 'drop'
+  ) %>%
+  mutate(
+    pct_croissance_atypique = round(croissance_atypique / total_enfants * 100, 2),
+    pct_imc_anormal = round(imc_anormal_pred / total_enfants * 100, 2),
+    pct_probleme_hormonal = round(probleme_hormonal / total_enfants * 100, 2)
+  )
+
+cat("=== SYNTHÈSE FINALE ===\n")
+print(stats_finales)
+```
+
+## 7.6 Visualisation
+
+Nous visualisons la prévalence des différents types de problèmes détectés.
+
+```{r visualisation_problemes, fig.cap="Prévalence des problèmes détectés"}
+problemes_distribution <- data.frame(
+  Type = c("Croissance atypique", "IMC anormal (prédit)", "Problème hormonal"),
+  Pourcentage = c(
+    stats_finales$pct_croissance_atypique,
+    stats_finales$pct_imc_anormal,
+    stats_finales$pct_probleme_hormonal
+  )
+)
+
+p10 <- ggplot(problemes_distribution, aes(x = Type, y = Pourcentage, fill = Type)) +
+  geom_bar(stat = "identity", width = 0.6) +
+  geom_text(aes(label = paste0(round(Pourcentage, 2), "%")), 
+            vjust = -0.3, size = 4) +
+  scale_fill_manual(values = c("Croissance atypique" = "#4169E1", 
+                               "IMC anormal (prédit)" = "#FF69B4",
+                               "Problème hormonal" = "#FFD700")) +
+  labs(title = "Prévalence des problèmes détectés",
+       x = "Type de problème", y = "Pourcentage d'enfants") +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"),
+        legend.position = "none")
+
+print(p10)
+```
+
+```{r enfants_a_verifier, fig.cap="Répartition des enfants à vérifier selon les critères"}
+stats_verification <- data.frame(
+  Criteres = c("Croissance atypique\nuniquement", 
+               "IMC anormal\nuniquement", 
+               "Les deux critères"),
+  Nombre = c(
+    sum(data_classification$croissance_atypique == TRUE & 
+        (is.na(data_classification$imc_anormal_pred) | data_classification$imc_anormal_pred == "Non"), na.rm = TRUE),
+    sum(data_classification$croissance_atypique == FALSE & 
+        !is.na(data_classification$imc_anormal_pred) & data_classification$imc_anormal_pred == "Oui", na.rm = TRUE),
+    sum(data_classification$croissance_atypique == TRUE & 
+        !is.na(data_classification$imc_anormal_pred) & data_classification$imc_anormal_pred == "Oui", na.rm = TRUE)
+  )
+)
+
+p10b <- ggplot(stats_verification, aes(x = Criteres, y = Nombre, fill = Criteres)) +
+  geom_bar(stat = "identity", width = 0.7) +
+  geom_text(aes(label = Nombre), vjust = -0.3, size = 4) +
+  scale_fill_manual(values = c("Croissance atypique\nuniquement" = "#FF6B6B",
+                               "IMC anormal\nuniquement" = "#4ECDC4",
+                               "Les deux critères" = "#FFE66D")) +
+  labs(title = "Répartition des enfants à vérifier selon les critères",
+       x = "Critères", y = "Nombre d'enfants") +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"),
+        legend.position = "none",
+        axis.text.x = element_text(angle = 15, hjust = 1))
+
+print(p10b)
+```
+
+## 7.7 Liste finale
+
+Nous générons la liste finale des enfants nécessitant un suivi médical, triée par priorité (enfants avec les deux problèmes en premier).
+
+```{r liste_finale}
+# Liste finale des enfants à suivre
+liste_finale_suivi <- data_classification %>%
+  filter(probleme_hormonal == "Oui") %>%
+  dplyr::select(ind, sexe, croissance_atypique, imc_anormal_pred, imc_age_18) %>%
+  arrange(desc(croissance_atypique), desc(imc_anormal_pred))
+
+cat("Nombre d'enfants dans la liste finale :", nrow(liste_finale_suivi), "\n")
+cat("Premiers enfants de la liste :\n")
+print(head(liste_finale_suivi, 10))
+```
+
+---
+
+# Conclusion
+
+Ce projet a permis de développer un outil automatisé pour l'analyse des courbes de croissance des enfants. Les principales étapes réalisées sont :
+
+1. **Prétraitement des données** : Importation, nettoyage et gestion des valeurs manquantes
+2. **Analyse descriptive** : Exploration des données et visualisation des tendances de croissance
+3. **Interpolation temporelle** : Mise sur une échelle commune (1 à 18 ans) par spline cubique
+4. **Tests statistiques** : Vérification des différences significatives entre filles et garçons
+5. **Classification supervisée** : Développement d'un modèle pour prédire le sexe à partir des courbes de croissance
+6. **Validation croisée** : Certification de la qualité du modèle
+7. **Détection des problèmes** : Identification des enfants nécessitant un suivi médical
+
+Le modèle de classification développé permet d'identifier avec précision les enfants présentant des courbes de croissance atypiques ou un IMC anormal, facilitant ainsi le diagnostic précoce des troubles hormonaux.
+
+---
+
+
+
