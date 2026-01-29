@@ -1,0 +1,12 @@
+# Données volumineuses
+*.csv
+*.xlsx
+*.pdf > 10M
+
+# Fichiers temporaires
+*.log
+*.tmp
+__pycache__/
+
+# Conservez docs/ pour GitHub Pages
+!docs/
