@@ -1,4 +1,4 @@
-# 🧠 Child Growth – Supervised Classification (Data Mining)| Croissance des Enfants – Classification Supervisée (Data Mining)
+# 🧠 Child Growth – Supervised Classification (Data Mining) | Croissance des Enfants – Classification Supervisée (Data Mining)
 
 ---
 
@@ -14,6 +14,11 @@ Le projet met en œuvre :
 - l’évaluation et l’interprétation des résultats  
 - la visualisation et la communication des performances des modèles  
 
+## ℹ️ Remarque sur l’affichage des fichiers
+
+En raison de leur taille, le fichier Excel ne peut pas être prévisualisé directement sur GitHub.
+Le rapport HTML est disponible via un lien et peut être consulté en ligne ou téléchargé pour une consultation locale.
+
 ---
 
 ## 🇬🇧 Description
@@ -27,6 +32,13 @@ The project involves:
 - application of **supervised classification methods**  
 - model evaluation and interpretation  
 - visualization and communication of model performance  
+
+---
+## ℹ️ Note on file display
+
+Due to its size, the Excel file cannot be previewed directly on GitHub.  
+The HTML report is available via a link and can be viewed online or downloaded for local use.
+
 
 ---
 
@@ -45,6 +57,11 @@ The project involves:
 
 - `Projet SAE 5-03 _ Croissance des enfants.html` : Rapport complet d’analyse et de classification  
 - Scripts R dédiés au data mining et à la modélisation  
+
+---
+## 🌐 Version en ligne du fichier
+
+[🔗 Cliquez ici pour voir le fichier HTML](https://github.com/salima225/child-growth-supervised-classification/blob/main/Projet%20SAE%205-03%20_%20Croissance%20des%20enfants.html)
 
 ---
 
