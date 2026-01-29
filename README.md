@@ -48,7 +48,23 @@ The project involves:
 
 ---
 
-##  Academic & Career Context
+## Academic & Career Context
 
 Ce projet illustre des compétences clés recherchées pour un **stage en data science ou data analysis**, notamment :
-- machine learning sup
+- machine learning supervisé  
+- data mining  
+- interprétation de modèles  
+- communication des résultats  
+
+---
+
+## Author
+
+**Salimata Camara**  
+Data Science Student  
+
+---
+
+## 📄 License
+
+Academic and educational use only.
